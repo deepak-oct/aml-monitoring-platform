@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: aml-monitoring-platform
+  datasource:
+    url: jdbc:postgresql://localhost:5432/aml
+    username: aml
+    password: aml
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: aml-rules-engine
+      auto-offset-reset: earliest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
