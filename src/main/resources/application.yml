@@ -13,9 +13,22 @@ spring:
     enabled: true
   kafka:
     bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        spring.json.add.type.headers: false
     consumer:
       group-id: aml-rules-engine
       auto-offset-reset: earliest
+
+aml:
+  generator:
+    pool-size: 50
+    # Illustrative list for the demo, not an authoritative sanctions list
+    high-risk-countries: IR,KP,MM
 
 management:
   endpoints:
