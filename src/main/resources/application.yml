@@ -23,12 +23,37 @@ spring:
     consumer:
       group-id: aml-rules-engine
       auto-offset-reset: earliest
+      # ErrorHandlingDeserializer turns an unreadable message into a recoverable error
+      # (goes to the dead-letter topic) instead of crashing the consumer in a loop.
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.value.default.type: com.deepak.aml.domain.TransactionEvent
+        spring.json.trusted.packages: com.deepak.aml.domain
+        spring.json.use.type.headers: false
+    listener:
+      ack-mode: record
 
 aml:
   generator:
     pool-size: 50
     # Illustrative list for the demo, not an authoritative sanctions list
     high-risk-countries: IR,KP,MM
+  rules:
+    high-risk-countries: IR,KP,MM
+    large-amount:
+      threshold: 50000
+    structuring:
+      band-lower: 9000
+      band-upper: 10000
+      min-count: 5
+      window-hours: 24
+    rapid-movement:
+      min-amount: 10000
+      min-ratio: 0.90
+      window-minutes: 30
 
 management:
   endpoints:

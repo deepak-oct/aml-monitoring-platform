@@ -16,4 +16,13 @@ public class KafkaTopicConfig {
                 .replicas(1)
                 .build();
     }
+
+    /** Dead-letter topic: same partition count, because failed records keep their partition number. */
+    @Bean
+    NewTopic transactionsDeadLetterTopic() {
+        return TopicBuilder.name(TransactionProducer.TOPIC + ".DLT")
+                .partitions(3)
+                .replicas(1)
+                .build();
+    }
 }
