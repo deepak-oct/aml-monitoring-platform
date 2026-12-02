@@ -23,8 +23,6 @@ spring:
     consumer:
       group-id: aml-rules-engine
       auto-offset-reset: earliest
-      # ErrorHandlingDeserializer turns an unreadable message into a recoverable error
-      # (goes to the dead-letter topic) instead of crashing the consumer in a loop.
       key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       properties:
@@ -54,6 +52,19 @@ aml:
       min-amount: 10000
       min-ratio: 0.90
       window-minutes: 30
+  batch:
+    enabled: true
+    cron: "0 0 2 * * *"     # every night at 02:00 (Stockholm time)
+    lookback-days: 7        # how far back the structuring back-fill re-scans
+    risk-window-days: 30    # alerts older than this no longer count towards the risk score
+    weight-high: 20
+    weight-medium: 10
+    weight-low: 3
+    structuring:            # keep identical to aml.rules.structuring
+      band-lower: 9000
+      band-upper: 10000
+      min-count: 5
+      window-hours: 24
 
 management:
   endpoints:

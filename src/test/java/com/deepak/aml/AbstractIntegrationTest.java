@@ -12,7 +12,7 @@ import org.testcontainers.utility.DockerImageName;
  * (cleaned up automatically when the test JVM ends).
  */
 @SpringBootTest
-abstract class AbstractIntegrationTest {
+public abstract class AbstractIntegrationTest {
 
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
     static final KafkaContainer KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.6.1"));
