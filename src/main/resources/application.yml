@@ -66,6 +66,20 @@ aml:
       min-count: 5
       window-hours: 24
 
+  ai:
+    provider: ollama         # ollama (local, free) or anthropic (hosted, needs ANTHROPIC_API_KEY)
+    temperature: 0.2
+    max-tokens: 400
+    ollama:
+      base-url: http://localhost:11434
+      model: llama3.2:3b
+      timeout-seconds: 180   # the first call can be slow while the model loads
+    anthropic:
+      base-url: https://api.anthropic.com
+      model: claude-haiku-5-5
+      api-key: ${ANTHROPIC_API_KEY:}
+      timeout-seconds: 60
+
 management:
   endpoints:
     web:

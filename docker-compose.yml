@@ -33,5 +33,17 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
 
+  # Optional local language model. Start it with:  docker compose --profile ai up -d
+  # (Alternative: install Ollama natively from ollama.com, which can use your GPU on Windows.)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: aml-ollama
+    profiles: ["ai"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
 volumes:
   pgdata:
+  ollama:
