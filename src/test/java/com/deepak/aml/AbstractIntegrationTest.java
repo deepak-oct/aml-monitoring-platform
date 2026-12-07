@@ -14,6 +14,12 @@ import org.testcontainers.utility.DockerImageName;
 @SpringBootTest
 public abstract class AbstractIntegrationTest {
 
+     static {
+        // Docker Engine 29+ rejects the old API version used by Testcontainers 1.x
+        System.setProperty("api.version", "1.44");
+    }
+
+
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
     static final KafkaContainer KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.6.1"));
 
