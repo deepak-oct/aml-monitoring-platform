@@ -1,11 +1,15 @@
 package com.deepak.aml.batch;
 
+import java.util.concurrent.TimeUnit;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+
+import io.micrometer.core.instrument.MeterRegistry;
 
 /**
  * Runs the structuring back-fill, then the risk scoring, in ONE database transaction.
@@ -28,14 +32,16 @@ public class NightlyBatchJob {
     private final StructuringBackfill backfill;
     private final RiskScoring scoring;
     private final BatchProperties props;
+    private final MeterRegistry metrics;
 
     public NightlyBatchJob(JdbcTemplate jdbc, TransactionTemplate tx, StructuringBackfill backfill,
-            RiskScoring scoring, BatchProperties props) {
+            RiskScoring scoring, BatchProperties props, MeterRegistry metrics) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.backfill = backfill;
         this.scoring = scoring;
         this.props = props;
+        this.metrics = metrics;
     }
 
     @Scheduled(cron = "${aml.batch.cron}", zone = "Europe/Stockholm")
@@ -63,16 +69,24 @@ public class NightlyBatchJob {
             long ms = (System.nanoTime() - start) / 1_000_000;
             if (counts == null) {
                 finish(runId, "SKIPPED", ms, null, null, "Another instance holds the lock");
+                metrics.counter("aml.batch.runs", "status", "SKIPPED").increment();
                 log.info("Nightly batch skipped: another instance is running");
                 return new JobResult("SKIPPED", 0, 0, ms, null);
             }
             finish(runId, "SUCCESS", ms, counts[0], counts[1], null);
+            metrics.counter("aml.batch.runs", "status", "SUCCESS").increment();
+            metrics.timer("aml.batch.duration").record(ms, TimeUnit.MILLISECONDS);
+            if (counts[0] > 0) {
+                metrics.counter("aml.alerts.created", "rule", "STRUCTURING", "source", "batch")
+                        .increment(counts[0]);
+            }
             log.info("Nightly batch finished in {} ms: {} new structuring alerts, {} customer scores changed",
                     ms, counts[0], counts[1]);
             return new JobResult("SUCCESS", counts[0], counts[1], ms, null);
         } catch (RuntimeException e) {
             long ms = (System.nanoTime() - start) / 1_000_000;
             finish(runId, "FAILED", ms, null, null, e.toString());
+            metrics.counter("aml.batch.runs", "status", "FAILED").increment();
             log.error("Nightly batch failed", e);
             return new JobResult("FAILED", 0, 0, ms, e.toString());
         }

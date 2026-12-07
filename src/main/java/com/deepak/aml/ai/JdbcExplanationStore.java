@@ -3,18 +3,24 @@ package com.deepak.aml.ai;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+
 @Repository
 public class JdbcExplanationStore implements ExplanationStore {
 
     private final JdbcTemplate jdbc;
+    private final MeterRegistry metrics;
 
-    public JdbcExplanationStore(JdbcTemplate jdbc) {
+    public JdbcExplanationStore(JdbcTemplate jdbc, MeterRegistry metrics) {
         this.jdbc = jdbc;
+        this.metrics = metrics;
     }
 
     @Override
@@ -48,6 +54,11 @@ public class JdbcExplanationStore implements ExplanationStore {
                 values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, c.alertId(), c.provider(), c.model(), c.status(), c.systemPrompt(), c.userPrompt(),
                 c.response(), c.guardBlocks(), c.guardWarnings(), c.latencyMs());
+
+        // One counter and one timer per provider and outcome (OK, BLOCKED, FAILED)
+        metrics.counter("aml.ai.calls", "provider", c.provider(), "status", c.status()).increment();
+        Timer.builder("aml.ai.latency").tags("provider", c.provider(), "status", c.status())
+                .register(metrics).record(c.latencyMs(), TimeUnit.MILLISECONDS);
     }
 
     @Override

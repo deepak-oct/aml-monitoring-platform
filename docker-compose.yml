@@ -44,6 +44,37 @@ services:
     volumes:
       - ollama:/root/.ollama
 
+  # Optional monitoring. Start it with:  docker compose --profile monitoring up -d
+  # The app runs on your machine (mvn spring-boot:run); Prometheus reaches it through host.docker.internal.
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: aml-prometheus
+    profiles: ["monitoring"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    mem_limit: 256m
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    container_name: aml-grafana
+    profiles: ["monitoring"]
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin      # local development only
+      GF_USERS_DEFAULT_THEME: light
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    mem_limit: 256m
+
 volumes:
   pgdata:
   ollama:
