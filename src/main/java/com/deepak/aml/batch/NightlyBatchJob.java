@@ -77,7 +77,7 @@ public class NightlyBatchJob {
             metrics.counter("aml.batch.runs", "status", "SUCCESS").increment();
             metrics.timer("aml.batch.duration").record(ms, TimeUnit.MILLISECONDS);
             if (counts[0] > 0) {
-                metrics.counter("aml.alerts.created", "rule", "STRUCTURING", "source", "batch")
+                metrics.counter("aml.alerts.raised", "rule", "STRUCTURING", "source", "batch")
                         .increment(counts[0]);
             }
             log.info("Nightly batch finished in {} ms: {} new structuring alerts, {} customer scores changed",

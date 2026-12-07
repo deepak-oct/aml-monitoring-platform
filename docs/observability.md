@@ -6,12 +6,15 @@
 |---|---|
 | `aml_transactions_processed_total{result}` | stored / duplicate / failed transactions |
 | `aml_transaction_processing_seconds_*` | time to store one transaction and run all rules (histogram, gives p50/p95/p99) |
-| `aml_alerts_created_total{rule,source}` | alerts by rule and by origin (stream or nightly batch) |
+| `aml_alerts_raised_total{rule,source}` | alerts by rule and by origin (stream or nightly batch) |
 | `aml_kafka_dead_letters_total` | messages that failed all retries |
 | `aml_ai_calls_total{provider,status}` | model calls: OK, BLOCKED by the guard, FAILED |
 | `aml_ai_latency_seconds_*` | model latency per provider and outcome |
 | `aml_batch_duration_seconds_*`, `aml_batch_runs_total{status}` | nightly batch |
 | `jvm_*`, `kafka_consumer_*` | provided automatically (heap, consumer lag) |
+
+> Note: the alert counter is called `aml.alerts.raised`, not `...created`. The Prometheus Java
+> client reserves the `_created` suffix and silently strips it, which hid the metric.
 
 ## Start the monitoring stack (optional, about 500 MB of RAM)
 ```powershell

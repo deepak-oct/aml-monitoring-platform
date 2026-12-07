@@ -1,0 +1,27 @@
+flowchart LR
+    gen["Synthetic transaction<br/>generator (REST)"]
+    kafka[("Kafka<br/>transactions<br/>3 partitions")]
+    dlt[("Kafka<br/>transactions.DLT")]
+    proc["Stream processor<br/>store + run rules<br/>one DB transaction"]
+    pg[("PostgreSQL<br/>transactions, alerts,<br/>customers, audit_log,<br/>ai_call_log")]
+    batch["Nightly batch<br/>structuring back-fill<br/>+ risk scoring"]
+    api["REST API"]
+    ai["AI explanation service<br/>PII masking + output guard"]
+    llm{{"LLM provider<br/>Ollama (local) or<br/>Anthropic API"}}
+    analyst(["Analyst"])
+    prom["Prometheus"]
+    graf["Grafana"]
+
+    gen -->|"events, key = account"| kafka
+    kafka -->|"3 consumer threads"| proc
+    proc -->|"after 3 retries"| dlt
+    proc --> pg
+    batch --> pg
+    analyst -->|"list alerts, explain"| api
+    api --> pg
+    api --> ai
+    ai --> llm
+    ai -->|"DRAFT + call log"| pg
+    analyst -->|"approve / reject"| api
+    proc -.->|"metrics"| prom
+    prom -.-> graf

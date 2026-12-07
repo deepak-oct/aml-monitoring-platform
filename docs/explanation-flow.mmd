@@ -1,0 +1,24 @@
+sequenceDiagram
+    actor A as Analyst
+    participant API as REST API
+    participant S as Explanation service
+    participant G as Guards
+    participant M as LLM (Ollama / Anthropic)
+    participant DB as PostgreSQL
+
+    A->>API: POST /api/alerts/{id}/explain
+    API->>S: explain(alert)
+    S->>DB: load alert facts (no customer name)
+    S->>S: build prompt, mask account number, scrub PII
+    S->>M: system prompt + facts + typology note
+    M-->>S: draft text
+    S->>G: check output (leaks, accusations, decisions, unknown numbers)
+    alt blocked
+        S->>DB: log call as BLOCKED, save nothing
+        S-->>A: status BLOCKED + reasons
+    else allowed
+        S->>DB: save DRAFT + log call + audit entry
+        S-->>A: status DRAFT
+        A->>API: review APPROVED or REJECTED
+        API->>DB: update status + audit entry
+    end

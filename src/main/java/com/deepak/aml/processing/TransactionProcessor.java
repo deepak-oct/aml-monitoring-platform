@@ -74,7 +74,7 @@ public class TransactionProcessor {
         for (Rule rule : rules) {
             rule.evaluate(event, accountId).ifPresent(hit -> {
                 alerts.insertIfAbsent(event.id(), hit).ifPresent(id -> {
-                    metrics.counter("aml.alerts.created", "rule", hit.ruleCode(), "source", "stream").increment();
+                    metrics.counter("aml.alerts.raised", "rule", hit.ruleCode(), "source", "stream").increment();
                     log.info("Alert {} on transaction {}", hit.ruleCode(), event.id());
                 });
             });
