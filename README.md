@@ -167,12 +167,14 @@ The live rule needs 5 transfers in the window, so the first transfers of each pa
 
 **AI explanation:** `llama3.2:3b` through Ollama returned a valid draft in about 25 s on its first call (likely including model load time; not yet repeated with a warm model).
 
-**Throughput** (`scripts/load-test.ps1`, median of 3 runs of 50,000 events)
+**Throughput** (`scripts/load-test.ps1`, single run of 50,000 events on a laptop with 7.7 GB RAM, 3 partitions, consumer concurrency 3; no events lost, 0 dead letters)
 
 | Metric | Result |
 |---|---|
-| End-to-end rate (sent to stored in PostgreSQL) | TODO events/s |
-| p95 processing latency (Prometheus histogram) | TODO ms |
+| End-to-end rate (sent to stored in PostgreSQL) | 530 events/s (50,000 events in 94.4 s) |
+| p95 per-event processing time (Prometheus histogram, read from Grafana) | about 3 to 4 ms |
+
+The generator produces about 26,000 events/s, so Kafka absorbs the burst and the consumer lag peaks near 16,000 records before draining. Processing time covers the work inside the handler only, not Kafka polling or commit. Peak throughput on the dashboard was higher than the average, and it was lower on a table that already held 52,000 rows; the cause is not yet measured.
 
 How to repeat the measurements: [docs/observability.md](docs/observability.md).
 
